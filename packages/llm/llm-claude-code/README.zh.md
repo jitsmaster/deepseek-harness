@@ -7,7 +7,7 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
-## 摘要
+## 概述
 
 使用 `dsh-llm-claude-code` 时，harness 通过以无头模式运行用户自己的 Claude Code 来处理每次模型调用，因此直接使用机器上已有的 Claude 订阅登录，DSH 不持有任何 Anthropic 密钥。当 Claude Code 已安装并登录、且希望以 Claude 作为会话模型时选择它。每次 `stream()` 调用对应一个无状态的 `claude -p` 进程，其输出被解码为 harness 的流，其中包括由 DSH 自身循环执行的原生工具调用。路由 id 为 `claude-code`；实际对话的是未经修改的真实 `claude` 二进制文件。
 
@@ -18,6 +18,7 @@ kind: "package-reference"
 - [延伸阅读](#further-exploration)
 - [模型体验](#model-experience)
 - [已知限制与延后工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
 
 -----
 
@@ -214,3 +215,13 @@ Claude 的文本、非空思考和 `tool_use` 块按首次发出的顺序变成 
 - **受订阅速率限制** — 每次调用都是一条 Claude 消息，所以配额和速率限制失败会表现为 `QUOTA` 或 `RATE_LIMIT`。
 - **进程启动开销** — 每次调用都会启动一个 `claude` 进程（有工具时还有一个 Node MCP 桩），所以每次调用在首个 token 之前都有固定的启动延迟。
 - **stream-json 格式不是带版本的契约** — Claude Code 的某个版本若改变它，调用可能以 `PROVIDER_ERROR` 失败或返回空内容。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>面向维护者的工作背景——点击展开</summary>
+
+无。
+
+</details>

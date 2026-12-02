@@ -18,6 +18,7 @@ With `dsh-web-search-claude-code`, the harness answers each web search by runnin
 - [Further Exploration](#further-exploration)
 - [Model Experience](#model-experience)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
 
 -----
 
@@ -117,3 +118,13 @@ These limits define when the provider is a poor fit. They are current package co
 - **Depends on the user's `claude` executable and login** — the provider is unavailable without the executable, and a run fails with `WEB_PROVIDER_ERROR` when the login is missing or expired. The subprocess seam scrubs credential-shaped environment variables, so only a login Claude Code keeps on disk is used.
 - **Subscription rate limits apply** — every search is one Claude message, so a quota or rate-limit failure surfaces as `WEB_PROVIDER_ERROR` and concurrent queries consume quota together.
 - **The `Links` text format is not a versioned contract** — a Claude Code release that changes it makes results carry the answer but no sources.
+
+<a id="dev-note"></a>
+### Dev Note
+
+<details>
+<summary>Working context for maintainers — click to expand</summary>
+
+None.
+
+</details>

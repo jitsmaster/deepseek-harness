@@ -150,7 +150,7 @@ export class ToolExecutionPipeline {
    * `exec.arguments` itself stays the model's raw value.
    */
   private toolArgs(tool: ToolDefinition, args: unknown): unknown {
-    return this.tools.coerceScalarStrings ? coerceScalarArgs(tool.parameters, args) : args
+    return this.tools.coercesScalarStrings() ? coerceScalarArgs(tool.parameters, args) : args
   }
 
   /** Arguments the tool body and its render/projection receive for one execution. */
@@ -255,7 +255,7 @@ export class ToolExecutionPipeline {
       // exec.arguments stays the model's raw args so hooks, auto-review and the log agree;
       // scalar coercion happens only where the tool receives its args (see `toolArgs`).
       const execution: MutableToolRunContext = { ...base, arguments: deepFreeze(detached) }
-      if (this.tools.coerceScalarStrings && visible !== undefined) {
+      if (this.tools.coercesScalarStrings() && visible !== undefined) {
         const coerced = coerceScalarArgs(visible.parameters, execution.arguments)
         // Children are already frozen with `execution.arguments`; only the new top level needs freezing.
         if (coerced !== execution.arguments) this.coercedArguments.set(execution, Object.freeze(coerced))

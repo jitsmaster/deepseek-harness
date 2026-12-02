@@ -18,6 +18,7 @@ With `dsh-llm-claude-code`, the harness serves every model call by running the u
 - [Further Exploration](#further-exploration)
 - [Model Experience](#model-experience)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
 
 -----
 
@@ -214,3 +215,13 @@ These limits define when the adapter is a poor fit. They are current package con
 - **Subscription rate limits apply** — every call is one Claude message, so quota and rate-limit failures surface as `QUOTA` or `RATE_LIMIT`.
 - **Process start cost** — every call starts a `claude` process (and a Node MCP stub when tools are present), so every call pays a fixed start-up delay before the first token.
 - **The stream-json format is not a versioned contract** — a Claude Code release that changes it can make a call fail with `PROVIDER_ERROR` or return no content.
+
+<a id="dev-note"></a>
+### Dev Note
+
+<details>
+<summary>Working context for maintainers — click to expand</summary>
+
+None.
+
+</details>

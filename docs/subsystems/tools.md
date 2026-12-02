@@ -798,6 +798,12 @@ guard(guard: ToolGuard): () => void
  * @returns the first denial with its optional structured identity, or undefined when no guard denies.
  */
 checkGuards(exec: ToolExecution): ToolGuardDenial | undefined
+
+/**
+ * Whether clean numeric and boolean strings are coerced before validation.
+ * @returns the `coerceScalarStrings` configuration, true by default.
+ */
+coercesScalarStrings(): boolean
 ```
 
 Types: [ScopeKey](scope.md)

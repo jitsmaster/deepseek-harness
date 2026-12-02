@@ -130,6 +130,10 @@ it('serves token exchanges through WebServer and keeps token-owned Peers outside
 
 it('answers a sign-in that carries 17 other ports\' Cookies by expiring the earliest one', async () => {
   const { ctx, origin, auth } = await composed()
+  // Stands in for the frontend: the token exchange serves the index directly (no redirect).
+  ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/', auth: 'anonymous',
+    resource: async () => new Response('index'),
+  }))
   // Counted down from the OS-assigned listener port, so none of them is the listener's own authority.
   const listenerPort = Number(new URL(origin).port)
   const others = Array.from({ length: 17 }, (_, index) => {
@@ -141,7 +145,7 @@ it('answers a sign-in that carries 17 other ports\' Cookies by expiring the earl
     redirect: 'manual',
     headers: { cookie: others.map(other => other.pair).join('; ') },
   })
-  expect(exchanged.status).toBe(303)
+  expect(exchanged.status).toBe(200)
   const [minted, ...expired] = exchanged.headers.getSetCookie()
   expect(expired).toEqual([
     `${others[0]!.name}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict`,

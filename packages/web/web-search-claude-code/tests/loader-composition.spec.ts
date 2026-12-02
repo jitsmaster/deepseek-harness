@@ -12,10 +12,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { createScope } from '@deepseek-ai/dsh-scope'
 import { SessionId } from '@deepseek-ai/dsh-session'
+import * as SessionProjection from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
@@ -35,7 +36,11 @@ afterEach(async () => {
   root = undefined
 })
 
-const agent = { id: SessionId('claude-code-search-composition'), session: { requestContext: () => undefined } } as Agent
+const agent = {
+  id: SessionId('claude-code-search-composition'),
+  session: { requestContext: () => undefined },
+  model: { current: () => ({ provider: 'test', model: 'test' }) },
+} as unknown as Agent
 
 /** Boot the cordis.yml and bind a session scope so the conditional web_search tool is admitted. */
 async function boot(searchProviderLines: readonly string[]): Promise<Context> {
@@ -44,6 +49,8 @@ async function boot(searchProviderLines: readonly string[]): Promise<Context> {
   FakeClaudeSubprocess.spawned = []
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
+    "- name: '@deepseek-ai/dsh-agent'",
+    "- name: '@deepseek-ai/dsh-session-projection'",
     "- name: '@deepseek-ai/dsh-system-prompt'",
     "- name: '@deepseek-ai/dsh-tools'",
     "- name: '@deepseek-ai/dsh-tool-registry-native'",
@@ -64,6 +71,8 @@ async function boot(searchProviderLines: readonly string[]): Promise<Context> {
   await ctx.plugin(Loader)
   ctx.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
+    ['@deepseek-ai/dsh-agent', AgentRegistry],
+    ['@deepseek-ai/dsh-session-projection', SessionProjection],
     ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
     ['@deepseek-ai/dsh-tools', ToolRuntime],
     ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
@@ -83,6 +92,8 @@ async function boot(searchProviderLines: readonly string[]): Promise<Context> {
   await ctx.loader.await()
   for (const entry of ctx.loader.entries()) await entry.fiber?.await()
   await ctx.plugin(Object.assign((inner: Context) => { createScope(inner, agent) }, { inject: ['tools'] }))
+  // tool-web adds web_search to an Agent once its creation is announced, as the agent loop does.
+  await agentEvents(ctx, agent).serial('agent/created', { source: 'startup' })
   return ctx
 }
 

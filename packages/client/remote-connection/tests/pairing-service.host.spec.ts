@@ -456,7 +456,8 @@ it('keeps paired Remote credentials independent from Token through provider unlo
   const entry = entries.find(candidate => new URL(candidate.url).searchParams.has('token'))
   if (entry === undefined) throw new Error('Token entry URL was not published')
   const tokenResponse = await send(new URL(entry.url).pathname + new URL(entry.url).search)
-  expect(tokenResponse.status).toBe(303)
+  // The token exchange serves the index directly (no redirect); this fixture mounts no frontend, so it falls through to 404.
+  expect(tokenResponse.status).toBe(404)
   const tokenCookie = tokenResponse.headers.get('set-cookie')!.split(';', 1)[0]!
   const tokenAdmission = ctx.connection.admit({ headers: { host: 'pair.test', cookie: tokenCookie } })
   if ('rejection' in tokenAdmission) throw new Error('Token Cookie was rejected')

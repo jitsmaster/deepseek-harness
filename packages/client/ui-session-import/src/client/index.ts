@@ -14,7 +14,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import { ImportFlow } from './ImportFlow.tsx'
 import type { ImportFlowInjected } from './ImportFlow.tsx'
-import { en, zh, type SessionImportKey } from './locales.ts'
+import { en, zh, ja, es, fr, de, ru, pt, type SessionImportKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
@@ -39,7 +39,7 @@ export const inject = ['slots', 'locale', 'remote', 'remote.claudeSessionImport'
  * @param ctx - client root context.
  */
 export function apply(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-session-import: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-session-import: dictionaries')
 
   const injected = (): ImportFlowInjected => ({
     operations: {

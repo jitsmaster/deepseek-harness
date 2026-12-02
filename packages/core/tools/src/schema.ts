@@ -620,7 +620,7 @@ export function defineTool<const S extends ParameterSchemaSpec, const O extends 
       // The durable log keeps the model's raw args, so a quoted clean scalar that the
       // pipeline coerced before execute must be coerced here too, or the card falls back.
       // Unconditional on purpose: display-only, and `defineTool` cannot see the
-      // `ToolsService.coerceScalarStrings` flag (with the flag off, execute still rejects).
+      // `ToolsService.coercesScalarStrings()` flag (with the flag off, execute still rejects).
       const args = coerceScalarArgs(parameters, rawArgs)
       if (validate(args).length > 0) return undefined
       return userPresentCall(args as InferArgs<S>)

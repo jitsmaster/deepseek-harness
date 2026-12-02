@@ -2165,6 +2165,7 @@ describe('ModelsSection', () => {
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}
+      authOperations={authOperationsWith(face)}
       schema={settingsSchema}
       t={t}
       renderSlot={name => name === 'settings.models.provider-card' ? <span data-testid="provider-card-seat" /> : null}

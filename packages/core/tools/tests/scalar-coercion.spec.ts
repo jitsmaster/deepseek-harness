@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime, { defineTool, validateArgs, type ParameterSchemaSpec } from '@deepseek-ai/dsh-tools'
 
@@ -29,6 +30,7 @@ const probe = defineTool({
 
 async function setup(config?: { coerceScalarStrings?: boolean }) {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime, config)
   await ctx.plugin(NativeToolRegistry)

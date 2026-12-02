@@ -17,6 +17,7 @@ With `dsh-web-search-anthropic`, the harness searches the web through Anthropic'
 - [What a search returns](#what-a-search-returns)
 - [Failures and recovery](#failures-and-recovery)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
 
 -----
 
@@ -61,3 +62,13 @@ Provider failures — HTTP errors, network failures, unparseable or wrong-shape 
 - **No self-refresh.** This provider reads the stored grant but never rotates it; an expired token surfaces as an actionable error instead of hanging or silently failing.
 - **OAuth framing is hand-maintained, not delegated.** Anthropic's OAuth beta headers and Claude Code identity framing are reproduced here directly (mirroring `@earendil-works/pi-ai`'s internal client) because `pi-ai` offers no seam to pass through a raw provider-native server tool; a `pi-ai` upgrade that changes this framing needs a matching update here.
 - **Bilingual/generated docs are not yet in parity** with sibling `web-search-*` packages (`README.zh.md`, `README.i18n.yaml`, and the generated config-catalog entry) — regenerate via the repo's `gen-config-catalog`/doc-sync scripts before treating this package as documentation-complete.
+
+<a id="dev-note"></a>
+### Dev Note
+
+<details>
+<summary>Working context for maintainers — click to expand</summary>
+
+None.
+
+</details>

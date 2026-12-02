@@ -128,8 +128,7 @@ export class ToolsService extends Service implements ToolRegistry {
     coerceScalarStrings: z.boolean().default(true).description('Accept clean numeric and boolean strings (for example "600000" or "true") for number, integer and boolean tool parameters. Set false for strict validation.'),
   })
 
-  /** Whether clean numeric and boolean strings are coerced before validation. */
-  readonly coerceScalarStrings: boolean
+  private readonly coerceScalars: boolean
 
   /** Emit `tools/change` from this service's own context, which outlives a caller that unloads. */
   private readonly notifyChange = (): void => { this.ctx.emit('tools/change') }
@@ -154,7 +153,7 @@ export class ToolsService extends Service implements ToolRegistry {
 
   constructor(ctx: Context, config: ToolsConfig = {}) {
     super(ctx, 'tools')
-    this.coerceScalarStrings = config.coerceScalarStrings ?? true
+    this.coerceScalars = config.coerceScalarStrings ?? true
     ctx.systemPrompt.tools(({ scope, toolStep }) => {
       const declared = toolStep !== undefined && toolStep.agent === scope
         ? toolStep.declarations
@@ -562,6 +561,14 @@ export class ToolsService extends Service implements ToolRegistry {
       }
     }
     return undefined
+  }
+
+  /**
+   * Whether clean numeric and boolean strings are coerced before validation.
+   * @returns the `coerceScalarStrings` configuration, true by default.
+   */
+  coercesScalarStrings(): boolean {
+    return this.coerceScalars
   }
 }
 

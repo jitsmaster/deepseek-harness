@@ -18,6 +18,7 @@ kind: "package-reference"
 - [进一步探索](#further-exploration)
 - [模型体验](#model-experience)
 - [已知限制与延期工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
 
 -----
 
@@ -117,3 +118,13 @@ kind: "package-reference"
 - **依赖用户的 `claude` 可执行文件与登录**——没有可执行文件时提供方不可用；登录缺失或过期时运行以 `WEB_PROVIDER_ERROR` 失败。子进程 seam 会清除形似凭据的环境变量，因此只会使用 Claude Code 保存在磁盘上的登录。
 - **受订阅速率限制**——每次搜索消耗一条 Claude 消息，因此配额或速率限制失败以 `WEB_PROVIDER_ERROR` 呈现，并发查询共同消耗配额。
 - **`Links` 文本格式不是带版本的契约**——Claude Code 某个版本若改变它，结果将只有回答而没有来源。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>面向维护者的工作背景——点击展开</summary>
+
+无。
+
+</details>

@@ -17,6 +17,7 @@ kind: "package-reference"
 - [搜索返回什么](#what-a-search-returns)
 - [失败与恢复](#failures-and-recovery)
 - [已知限制与延期工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
 
 -----
 
@@ -61,3 +62,13 @@ kind: "package-reference"
 - **不自行刷新。** 本提供方读取已保存的授权但从不轮换它；过期 token 会以可操作的错误呈现，而不是挂起或静默失败。
 - **OAuth 帧由手工维护，而非委托。** Anthropic 的 OAuth beta 请求头与 Claude Code 身份帧在此直接复现（对照 `@earendil-works/pi-ai` 的内部客户端），因为 `pi-ai` 没有 seam 可用来透传原始的提供方原生服务端工具；`pi-ai` 升级若改变了这套帧，此处需要同步更新。
 - **双语／生成文档尚未与同级 `web-search-*` 包对齐**（`README.zh.md`、`README.i18n.yaml` 以及生成的配置目录条目）——在将本包视为文档完整之前，请通过仓库的 `gen-config-catalog`／doc-sync 脚本重新生成。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>面向维护者的工作背景——点击展开</summary>
+
+无。
+
+</details>
