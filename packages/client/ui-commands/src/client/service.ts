@@ -26,7 +26,7 @@ import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-con
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { WeakMapWithValues } from '@deepseek-ai/dsh-util-values'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
-import { IconClaudeCodeOutline16 } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconClaudeCodeOutline16 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import type {
   CandidateRequest, ClientSessionContext, CommandClaim, PickOutcome, InputTriggerCandidate, InputTriggerPick,

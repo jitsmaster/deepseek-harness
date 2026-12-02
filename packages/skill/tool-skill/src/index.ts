@@ -73,6 +73,8 @@ export interface Config {
   catalogHide?: string[]
   /** Names or `*` prefixes that stay in the catalog even when `catalogHide` matches them. */
   catalogKeep?: string[]
+  /** Exact skill names omitted from this tool's catalog, named loads and user invocations. */
+  excludedSkills?: string[]
 }
 
 /** Validate and default the model-facing skill catalog configuration. */
@@ -80,6 +82,7 @@ export const Config: z<Config> = z.object({
   catalogDescriptionMaxLength: z.number().default(DEFAULT_CATALOG_DESCRIPTION_MAX_LENGTH),
   catalogHide: z.array(z.string()).default([]),
   catalogKeep: z.array(z.string()).default([]),
+  excludedSkills: z.array(z.string()).default([]),
 })
 
 /** Whether a skill name matches an exact name or a trailing-`*` prefix pattern. */
@@ -101,6 +104,11 @@ function catalogHides(config: Config, skillName: string): boolean {
 export function apply(ctx: Context, config: Config = {}): void {
   const catalogDescriptionMaxLength = config.catalogDescriptionMaxLength ?? DEFAULT_CATALOG_DESCRIPTION_MAX_LENGTH
   assertPositiveInteger('catalogDescriptionMaxLength', catalogDescriptionMaxLength, 3)
+
+  const excludedSkills = new Set(config.excludedSkills)
+  for (const name of excludedSkills) {
+    if (!isSkillName(name)) throw new RangeError(`invalid excluded skill name "${name}"`)
+  }
 
   const skillTool = defineTool({
     name: 'skill',
@@ -157,7 +165,7 @@ export function apply(ctx: Context, config: Config = {}): void {
       const cwd = exec.agent === undefined ? undefined : await ctx.workingDirectory.ensure(exec.agent, exec.signal)
       const lookup = { cwd, signal: exec.signal, scope: exec.agent }
       const summary = (await ctx.skills.list(lookup)).find(skill => skill.name === args.name)
-      if (!summary) {
+      if (!summary || excludedSkills.has(args.name)) {
         throw new SkillError(`skill "${args.name}" is unknown or no longer available`, 'SKILL_NOT_FOUND')
       }
       if (!isModelInvocable(summary)) {
@@ -205,7 +213,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   ): Promise<PreStepDecision> => {
     const decision = await next()
     if (decision.kind === 'reject') return decision
-    const names = invokedSkillNames(messages)
+    const names = invokedSkillNames(messages).filter(name => !excludedSkills.has(name))
     if (names.length === 0) return decision
     signal.throwIfAborted()
     const lookup = { cwd: await ctx.workingDirectory.ensure(agent, signal), signal, scope: agent }
@@ -228,13 +236,9 @@ export function apply(ctx: Context, config: Config = {}): void {
     return { ...decision, messages: [...decision.messages, ...injections] }
   })
 
-  // Register after the tool so reverse teardown removes guidance first. Exact definition
-  // identity prevents a scoped shadow merely named `skill` from inheriting this catalog.
-  //
-  // The comparison is against the definition this plugin registered, not against
-  // a lookup of its own name: `register()` files into the CALLING context's
-  // scope, so a plugin mounted inside an agent preset registers for that agent
-  // alone and an unscoped lookup correctly finds nothing.
+  // Register after the tool so reverse teardown removes guidance first. The listener shares the
+  // tool's registration scope: every Agent under it receives the catalog, including one whose
+  // scope restricts or shadows the tool.
   ctx.on('agent/pre-step', async (
     { agent, signal },
     next,
@@ -242,12 +246,10 @@ export function apply(ctx: Context, config: Config = {}): void {
     const decision = await next()
     if (decision.kind === 'reject') return decision
     signal.throwIfAborted()
-    const toolVisible = ctx.tools.get(skillTool.name, agent) === skillTool
-    const snapshot = toolVisible
-      ? await ctx.skills.snapshot({ cwd: await ctx.workingDirectory.ensure(agent, signal), signal, scope: agent })
-      : { skills: [], complete: true }
+    const snapshot = await ctx.skills.snapshot({ cwd: await ctx.workingDirectory.ensure(agent, signal), signal, scope: agent })
     signal.throwIfAborted()
-    const skills = snapshot.skills.filter(isModelInvocable).filter(skill => !catalogHides(config, skill.name))
+    const skills = snapshot.skills.filter(skill =>
+      isModelInvocable(skill) && !excludedSkills.has(skill.name) && !catalogHides(config, skill.name))
     const entries = catalogSourceEntries(skills, catalogDescriptionMaxLength)
     const incomplete = !snapshot.complete
     const digest = digestCatalogEntries(entries, incomplete)

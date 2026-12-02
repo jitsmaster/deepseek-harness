@@ -29,9 +29,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              # Set true to add the apply_patch tool beside edit.
-              applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
@@ -132,6 +129,8 @@
             name: '@deepseek-ai/dsh-skill-claude'
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              excludedSkills: [official-plugins, personalized-pages]
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-plugin-manager

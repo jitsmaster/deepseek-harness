@@ -8,7 +8,7 @@
 // layer's click-through contract.
 
 import { memo } from 'react'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ActiveSessionStatsSnapshot } from './active-session-stats.ts'
 import { billedInputTokens, cacheHitPercent, formatDuration } from './StatsPills.tsx'
 import { formatTokensPerSecond } from './message-chrome.ts'

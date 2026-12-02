@@ -7,11 +7,11 @@ export interface ConnectionIndexRequest extends ConnectionTrustRequest {
   readonly url?: string | undefined
 }
 
-/** Response operations used by the token implementation. */
+/** Response operations used by the token implementation; an array header value writes one header line per element. */
 export interface ConnectionIndexResponse {
-  writeHead(status: number, headers?: Readonly<Record<string, string>>): unknown
+  writeHead(status: number, headers?: Readonly<Record<string, string | string[]>>): unknown
   /** Set one response header before the caller writes the status line. */
-  setHeader(name: string, value: string): unknown
+  setHeader(name: string, value: string | string[]): unknown
   end(body?: string): unknown
 }
 

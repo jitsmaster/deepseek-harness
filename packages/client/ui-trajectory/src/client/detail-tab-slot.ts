@@ -6,7 +6,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { SlotLabel, StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
+import type { SlotLabel, StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TrajectoryDetailTabRecord } from './trajectory-contract.ts'
 
 /** The slot key every plugin detail tab registers into. */

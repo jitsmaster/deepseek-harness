@@ -1,5 +1,5 @@
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
@@ -31,7 +31,7 @@ async function setup(config?: { coerceScalarStrings?: boolean }) {
   const ctx = new Context()
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime, config)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
   ctx.tools.register(probe)
   return ctx
 }
@@ -133,14 +133,14 @@ describe('scalar string coercion in the concurrency classifier', () => {
   it('classifies on the coerced arguments when the flag is on', async () => {
     const ctx = await setup()
     ctx.tools.register(readOnlyTool)
-    const mode = new ToolExecutionPipeline(ctx).executionMode({ signal, callId: ToolCallId('m1'), name: 'ro-probe', arguments: { readOnly: 'true' } })
+    const mode = new ToolExecutionPipeline(ctx, { get: (name, scope) => ctx.tools.get(name, scope) }).executionMode({ signal, callId: ToolCallId('m1'), name: 'ro-probe', arguments: { readOnly: 'true' } })
     expect(mode).toEqual({ kind: 'parallel' })
   })
 
   it('classifies on the raw arguments when the flag is off', async () => {
     const ctx = await setup({ coerceScalarStrings: false })
     ctx.tools.register(readOnlyTool)
-    const mode = new ToolExecutionPipeline(ctx).executionMode({ signal, callId: ToolCallId('m2'), name: 'ro-probe', arguments: { readOnly: 'true' } })
+    const mode = new ToolExecutionPipeline(ctx, { get: (name, scope) => ctx.tools.get(name, scope) }).executionMode({ signal, callId: ToolCallId('m2'), name: 'ro-probe', arguments: { readOnly: 'true' } })
     expect(mode).toEqual({ kind: 'exclusive' })
   })
 })

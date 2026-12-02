@@ -16,7 +16,7 @@ import { ImportFlow } from './ImportFlow.tsx'
 import type { ImportFlowInjected } from './ImportFlow.tsx'
 import { en, zh, type SessionImportKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The "Import from Claude Code" dialog copy. */
     'session-import': SessionImportKey

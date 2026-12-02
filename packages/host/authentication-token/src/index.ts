@@ -77,7 +77,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const exchange: ConnectionIndexResponse = {
         writeHead: (status, headers) => response.writeHead(status, headers),
         setHeader: (header, value) => {
-          if (header.toLowerCase() === 'set-cookie') minted = value
+          if (header.toLowerCase() === 'set-cookie') minted = typeof value === 'string' ? value : value[0]
           return response.setHeader(header, value)
         },
         end: body => response.end(body),

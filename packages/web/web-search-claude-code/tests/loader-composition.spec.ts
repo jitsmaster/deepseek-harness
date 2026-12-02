@@ -17,7 +17,7 @@ import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { createScope } from '@deepseek-ai/dsh-scope'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
 import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
@@ -46,7 +46,7 @@ async function boot(searchProviderLines: readonly string[]): Promise<Context> {
   await writeFile(configPath, [
     "- name: '@deepseek-ai/dsh-system-prompt'",
     "- name: '@deepseek-ai/dsh-tools'",
-    "- name: '@deepseek-ai/dsh-tool-executor-native'",
+    "- name: '@deepseek-ai/dsh-tool-registry-native'",
     "- name: '@deepseek-ai/dsh-subprocess-local'",
     "- name: '@deepseek-ai/dsh-web'",
     '  config:',
@@ -66,7 +66,7 @@ async function boot(searchProviderLines: readonly string[]): Promise<Context> {
   const modules = new Map<string, unknown>([
     ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
     ['@deepseek-ai/dsh-tools', ToolRuntime],
-    ['@deepseek-ai/dsh-tool-executor-native', NativeToolExecutor],
+    ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
     ['@deepseek-ai/dsh-subprocess-local', FakeClaudeSubprocess],
     ['@deepseek-ai/dsh-web', WebRuntime],
     ['@deepseek-ai/dsh-web-search-claude-code', ClaudeCodeSearch],
@@ -89,12 +89,7 @@ async function boot(searchProviderLines: readonly string[]): Promise<Context> {
 let counter = 0
 async function webSearch(ctx: Context, queries: string[]): Promise<ToolExecutionResult> {
   const signal = new AbortController().signal
-  const toolSet = await ctx.tools.resolve({ agent, modelSelection: { provider: 'test', model: 'test' }, signal })
-  try {
-    return await executeToolFixture(ctx, { agent, toolSet, signal, callId: ToolCallId(`call-${++counter}`), name: 'web_search', arguments: { queries } })
-  } finally {
-    toolSet.dispose()
-  }
+  return await executeToolFixture(ctx, { agent, signal, callId: ToolCallId(`call-${++counter}`), name: 'web_search', arguments: { queries } })
 }
 
 function text(result: ToolExecutionResult): string {

@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   AuthorizationNotice, AuthorizationOutcome, WireAuthorizationPrompt,
 } from '@deepseek-ai/dsh-api-remotes/client'

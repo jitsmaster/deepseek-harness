@@ -17,8 +17,8 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { GlobalStandardProps, HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
+import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import type { GlobalStandardProps, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -82,6 +82,8 @@ function props(snapshot: ActiveSessionStatsSnapshot): PersistentStatsBarProps {
   return {
     useActiveSessionStats: bindSnapshotSelector(makeSource(snapshot)),
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     usePanelInfo,
     useContextMenu: contextMenuHook(),
     useResource,

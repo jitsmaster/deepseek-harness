@@ -113,9 +113,13 @@ describe('image input', () => {
   })
 
   it('asks the attachment service for a bounded size', () => {
-    expect(imageTarget({ width: 40, height: 20 })).toEqual({ width: 40, height: 20, maxBytes: MAX_IMAGE_BYTES })
+    expect(imageTarget({ width: 40, height: 20 })).toEqual({
+      width: 40, height: 20, maxImageBytes: MAX_IMAGE_BYTES, imageTargetBytes: MAX_IMAGE_BYTES,
+    })
     const big = imageTarget({ width: 3136, height: 1568 })
-    expect(big).toEqual({ width: MAX_IMAGE_LONG_EDGE, height: 784, maxBytes: MAX_IMAGE_BYTES })
+    expect(big).toEqual({
+      width: MAX_IMAGE_LONG_EDGE, height: 784, maxImageBytes: MAX_IMAGE_BYTES, imageTargetBytes: MAX_IMAGE_BYTES,
+    })
     expect(makeAdapter().imageRequestTarget(CLAUDE_CODE_LLM_PROVIDER_ID, 'sonnet', { ...REF, width: 3136, height: 1568 })).toEqual(big)
   })
 })

@@ -26,7 +26,8 @@ export function imageTarget(ref: Pick<ImageAttachmentRef, 'width' | 'height'>): 
   return {
     width: Math.max(1, Math.round(ref.width * scale)),
     height: Math.max(1, Math.round(ref.height * scale)),
-    maxBytes: MAX_IMAGE_BYTES,
+    maxImageBytes: MAX_IMAGE_BYTES,
+    imageTargetBytes: MAX_IMAGE_BYTES,
   }
 }
 

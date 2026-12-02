@@ -27,7 +27,7 @@ export type { ClaudeAccountsCardProps, ClaudeAccountsFace } from './ClaudeAccoun
 export type { AccountRow, CardNotice, ClaudeAccountsState } from './controller.ts'
 export type { ClaudeAccountsLocaleKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Claude accounts card copy. */
     'settings.claudeAccounts': ClaudeAccountsLocaleKey
