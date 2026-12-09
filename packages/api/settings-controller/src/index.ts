@@ -1,8 +1,7 @@
 /**
  * Host Remote owner for the configuration surfaces over the settings-domain
- * seams. Two namespaces: `settings`, the redacted reads and writes of
- * `ctx.settings`, owned by the class below; and `credentials`, mounted from
- * here as its own plugin.
+ * services. Settings owns redacted reads and writes. Its sibling controllers
+ * expose credentials and the model catalog.
  *
  * @module @deepseek-ai/dsh-api-settings-controller
  */
@@ -21,11 +20,13 @@ import { z } from 'zod'
 import { AuthorizationController } from './authorization.ts'
 import { ClaudeAccountsController } from './claude-accounts.ts'
 import { CredentialsController } from './credentials.ts'
+import { ModelController } from './models.ts'
 import type { SettingsDocumentOpenValue } from './types.ts'
 
 export { AuthorizationController } from './authorization.ts'
 export { ClaudeAccountsController } from './claude-accounts.ts'
 export { CredentialsController } from './credentials.ts'
+export { ModelController } from './models.ts'
 export type * from './types.ts'
 
 const settingsNamespaceRequestSchema = z.object({ ns: z.string().min(1) })
@@ -81,13 +82,14 @@ export class SettingsController extends TypertRemoteService {
   private readonly openTextFile: (path: string, signal: AbortSignal) => Promise<void>
 
   /**
-   * Register the settings namespace and mount the credentials and
-   * authorization namespaces beside it. `CredentialsController`'s namespace
-   * stays registered even without a credentials provider, so calls can
-   * return the configuration API's actionable missing-provider diagnostic.
-   * `AuthorizationController` declares a hard `inject('authorization')`
-   * dependency, so its namespace only mounts when the `authorization`
-   * service is present in the composition.
+   * Register the settings namespace and mount the credentials, authorization,
+   * Claude-accounts and models namespaces beside it. `CredentialsController`'s
+   * namespace stays registered even without a credentials provider, so calls can
+   * return the configuration API's actionable missing-provider diagnostic; models
+   * is registered only while the LLM registry and the Agent default-model
+   * service are present. `AuthorizationController` declares a hard
+   * `inject('authorization')` dependency, so its namespace only mounts when the
+   * `authorization` service is present in the composition.
    * @param ctx - Host context where settings and credential providers may be mounted.
    */
   constructor(ctx: Context, internals: SettingsControllerInternals = {}) {
@@ -96,6 +98,7 @@ export class SettingsController extends TypertRemoteService {
     ctx.plugin(CredentialsController)
     ctx.plugin(AuthorizationController)
     ctx.plugin(ClaudeAccountsController)
+    ctx.plugin(ModelController)
   }
 
   /**

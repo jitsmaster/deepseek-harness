@@ -110,7 +110,7 @@ export interface ISession {
    */
   readAttachment(
     attachment: ImageAttachmentRef,
-  ): Promise<RemoteResult<{ attachment: ImageAttachmentRef; data: Uint8Array }>>
+  ): Promise<RemoteResult<{ attachment: ImageAttachmentRef; data: Uint8Array<ArrayBuffer> }>>
   /**
    * Read one recorded LLM request payload belonging to this session.
    * @param blob - sidecar blob name from a `request/payload` event.
