@@ -282,9 +282,14 @@ export class ToolExecutionPipeline {
     // exec.arguments stays the model's raw args so hooks, auto-review and the log agree;
     // scalar coercion happens only where the tool receives its args (see `toolArgs`).
     if (this.tools.coercesScalarStrings() && visible !== undefined) {
-      const coerced = coerceScalarArgs(visible.parameters, execution.arguments)
-      // Children are already frozen with `execution.arguments`; only the new top level needs freezing.
-      if (coerced !== execution.arguments) this.coercedArguments.set(execution, Object.freeze(coerced))
+      try {
+        const coerced = coerceScalarArgs(visible.parameters, execution.arguments)
+        // Children are already frozen with `execution.arguments`; only the new top level needs freezing.
+        if (coerced !== execution.arguments) this.coercedArguments.set(execution, Object.freeze(coerced))
+      } catch {
+        // A `parameters` getter can throw (for example `run_code` under an unsupported runtime): leave the
+        // arguments uncoerced so the call settles with that failure where upstream surfaces it, not as a crash here.
+      }
     }
     this.deferredContexts.set(execution, deferredContexts)
     this.contentFinalizers.set(execution, capturedFinalizer)
