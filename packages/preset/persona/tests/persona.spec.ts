@@ -1,4 +1,6 @@
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
@@ -34,13 +36,13 @@ describe('the persona row', () => {
       await ctx.plugin(PersistedSessionDataService)
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt, { personaPrefix: 'Deployment.', personaSuffix: 'Global workspace.' })
-      ctx.systemPrompt.variable('cwd', () => '/local')
+      ctx.systemPrompt.variable('workdir', () => '/local')
       ctx.systemPrompt.section({ name: 'guidance', order: 100, text: 'Use tools.' })
       const key: ScopeKey = { agent: 'environment' }
       const scope = createScope(ctx, key)
-      const fiber = await scope.ctx.plugin(Persona, { prefix: 'Preset.', suffix: 'Workspace {{cwd}}.' })
+      const fiber = await scope.ctx.plugin(Persona, { prefix: 'Preset.', suffix: 'Workspace {{workdir}}.' })
       const assembly = await ctx.systemPrompt.assemble({ scope: key })
-      expect(assembly.sections.find(section => section.name === PERSONA_SUFFIX_SECTION)?.text).toBe('Workspace {{cwd}}.')
+      expect(assembly.sections.find(section => section.name === PERSONA_SUFFIX_SECTION)?.text).toBe('Workspace {{workdir}}.')
       expect(renderPrompt(assembly)).toBe('You are an AI agent.\n\nPreset.\n\nUse tools.\n\nWorkspace /local.')
       expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain('Global workspace.')
       await fiber.dispose()
@@ -281,5 +283,48 @@ describe('the persona row', () => {
     expect((await ctx.systemPrompt.assemble({ scope: key })).contexts).toEqual([
       { name: 'policy', text: 'global policy' },
     ])
+  })
+})
+
+describe('the {{cwd}} compatibility variable', () => {
+  async function sessionHarness(): Promise<Context> {
+    const ctx = new Context()
+    contexts.push(ctx)
+    await ctx.plugin(MemorySessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
+    await ctx.plugin(SystemPrompt, {})
+    return ctx
+  }
+
+  it('resolves a scoped persona reference to the Session directory', async () => {
+    const ctx = await sessionHarness()
+    const session = await createUnpublishedSession(ctx, { id: SessionId('cwd-session'), meta: { cwd: '/work/project' } })
+    const key: ScopeKey = { agent: 'cwd-compat' }
+    await createScope(ctx, key).ctx.plugin(Persona, { prefix: 'Preset.', suffix: 'Your working directory is {{cwd}}.' })
+    const rendered = renderPrompt(await ctx.systemPrompt.assemble({ scope: key, session }))
+    expect(rendered).toContain('Your working directory is /work/project.')
+  })
+
+  it('falls back to the process directory when the assembly names no Session', async () => {
+    const ctx = await sessionHarness()
+    const key: ScopeKey = { agent: 'cwd-no-session' }
+    await createScope(ctx, key).ctx.plugin(Persona, { prefix: 'Dir {{cwd}}.' })
+    expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))).toContain(`Dir ${process.cwd()}.`)
+  })
+
+  it('registers nothing when the persona never mentions the variable', async () => {
+    const ctx = await sessionHarness()
+    const key: ScopeKey = { agent: 'cwd-unused' }
+    await createScope(ctx, key).ctx.plugin(Persona, { prefix: 'Preset.', suffix: 'No directory here.' })
+    expect((await ctx.systemPrompt.assemble({ scope: key })).variables).not.toHaveProperty('cwd')
+  })
+
+  it('stops resolving the reference once the persona is disposed', async () => {
+    const ctx = await sessionHarness()
+    const key: ScopeKey = { agent: 'cwd-disposed' }
+    const fiber = await createScope(ctx, key).ctx.plugin(Persona, { prefix: 'Preset.', suffix: 'In {{cwd}}.' })
+    expect((await ctx.systemPrompt.assemble({ scope: key })).variables).toHaveProperty('cwd')
+    await fiber.dispose()
+    expect((await ctx.systemPrompt.assemble({ scope: key })).variables).not.toHaveProperty('cwd')
   })
 })

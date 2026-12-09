@@ -16,6 +16,9 @@ export { PERSONA_PREFIX_SECTION, PERSONA_SUFFIX_SECTION }
 /** Cordis plugin name. */
 export const name = 'persona'
 
+/** A complete `{{cwd}}` group, the only form the prompt registry interpolates. */
+const CWD_REFERENCE = /\{\{cwd\}\}/
+
 /** The prompt registry this row contributes to. */
 export const inject = ['systemPrompt']
 
@@ -63,5 +66,14 @@ export function apply(ctx: Context, config: Config): void {
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
     text: config.suffix ?? '',
   })
+  // Fork compatibility: upstream registers no `cwd` prompt variable, so a persona that still says
+  // `{{cwd}}` fails every assembly and, left unchecked, every turn. Resolve it for this scope only
+  // when the text asks for it, so a persona without the reference registers nothing extra.
+  if (CWD_REFERENCE.test(config.prefix) || CWD_REFERENCE.test(config.suffix ?? '')) {
+    ctx.effect(
+      () => ctx.systemPrompt.variable('cwd', context => context.session?.header.cwd ?? process.cwd()),
+      'persona.cwd()',
+    )
+  }
   if (!(config.includeRuntimeContext ?? true)) ctx.systemPrompt.suppressRuntimeContext()
 }
