@@ -898,8 +898,8 @@ describe('desktop main startup', () => {
     const menu = applicationMenuItems()
     const visible = menu.filter(item => item.visible !== false)
     expect(visible.map(item => item.role === 'quit' ? 'quit' : item.label ?? item.type)).toEqual([
-      messages.aboutMenu, 'separator', messages.settingsMenu, 'separator', messages.checkUpdatesMenu,
-      ...platform === 'linux' ? [] : [messages.cliCommandMenu],
+      // The dshcc fork hides the Check for Updates and Manage dsh Command items.
+      messages.aboutMenu, 'separator', messages.settingsMenu, 'separator',
       'separator', ...packaged ? [] : [messages.reloadPageMenu, messages.restartAppHostMenu],
       messages.toggleDevToolsMenu, 'separator',
       ...platform === 'darwin' ? [messages.hideApplication, messages.hideOtherApplications, messages.showAllApplications, 'separator'] : [],
@@ -908,14 +908,17 @@ describe('desktop main startup', () => {
     expect(visible.filter(item => item.role === 'toggleDevTools')).toEqual([
       { role: 'toggleDevTools', label: messages.toggleDevToolsMenu },
     ])
+    // The dshcc fork keeps these two items declared but hidden.
+    const forkHidden = (item: MenuItemConstructorOptions): boolean =>
+      item.label === messages.checkUpdatesMenu || item.label === messages.cliCommandMenu
     if (platform === 'win32') {
       expect(harness.menu.mock.calls[0]![0]).toEqual([
         { role: 'toggleDevTools', visible: false },
         { role: 'toggleDevTools', visible: false, accelerator: 'F12' },
       ])
-      expect(menu.every(item => item.visible !== false)).toBe(true)
+      expect(menu.filter(item => item.visible === false && !forkHidden(item))).toEqual([])
     } else {
-      expect(menu.filter(item => item.visible === false)).toEqual([
+      expect(menu.filter(item => item.visible === false && !forkHidden(item))).toEqual([
         { role: 'toggleDevTools', visible: false, accelerator: 'F12' },
       ])
     }
@@ -1545,6 +1548,12 @@ describe('desktop main startup', () => {
     ['darwin', 'Command+,'],
     ['win32', 'Control+,'],
   ] as const)('gates Settings menu availability across welcome, workspace, window restore, sign-out, and mandatory updates (%s)', async (platform, expectedAccelerator) => {
+    // The fork skips the welcome sign-in; this test covers upstream's welcome flow, so restore its rule here.
+    vi.doMock('../src/welcome-api.ts', async () => ({
+      ...await vi.importActual<typeof import('../src/welcome-api.ts')>('../src/welcome-api.ts'),
+      needsWelcome: (authentication: { loggedIn: boolean; hasApiKey: boolean }) => !authentication.loggedIn && !authentication.hasApiKey,
+    }))
+    onTestFinished(() => { vi.doUnmock('../src/welcome-api.ts') })
     vi.spyOn(process, 'platform', 'get').mockReturnValue(platform)
     harness.embeddedPolicy = { origin: 'https://policy.example.com', allowedPageOrigins: ['https://downloads.example.com'] }
     const policyFetch = vi.fn<typeof fetch>()

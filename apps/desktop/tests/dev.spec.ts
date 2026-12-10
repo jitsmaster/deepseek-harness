@@ -25,7 +25,8 @@ vi.mock('node:fs', async importOriginal => ({
 vi.mock('node:module', () => ({ createRequire: () => () => 'fixture-electron' }))
 vi.mock('../scripts/development-app.ts', () => ({ prepareDevelopmentApp: vi.fn(() => 'fixture-macos-launcher') }))
 vi.mock('../scripts/development-project.ts', () => ({ prepareDevelopmentProject: vi.fn() }))
-vi.mock('../scripts/prepare-primary-runtime.ts', () => ({ preparePrimaryRuntime: vi.fn(async () => {}) }))
+// The dshcc fork's launcher calls ensurePrimaryRuntime (skips the rebuild when inputs are unchanged) instead of preparePrimaryRuntime.
+vi.mock('../scripts/ensure-primary-runtime.ts', () => ({ ensurePrimaryRuntime: vi.fn(async () => {}) }))
 vi.mock('../scripts/native-package-builds.mjs', () => ({
   buildNativePackage: vi.fn(), nativeBuildEnvironment: vi.fn(), nativePackageBuildAt: vi.fn(),
 }))
