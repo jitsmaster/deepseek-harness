@@ -115,6 +115,24 @@ describe('Session notifier', () => {
     expect(notifications).toBe(1)
   })
 
+  it('yields to a macrotask when publications keep re-dirtying the store in one task', async () => {
+    vi.useFakeTimers()
+    try {
+      let notifications = 0
+      const notifier = new Notifier(() => undefined)
+      const unsubscribe = notifier.subscribe(() => { notifications++; notifier.markDirty() })
+      notifier.markDirty()
+      for (let i = 0; i < 60; i++) await microtask()
+      expect(notifications).toBe(20) // the chain stops at the cap instead of starving the browser
+
+      vi.advanceTimersByTime(0) // the macrotask publication resumes the chain on a fresh task
+      expect(notifications).toBe(21)
+      unsubscribe()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('unsubscribed listeners stop receiving notifications', async () => {
     let calls = 0
     const notifier = new Notifier(() => undefined)

@@ -1,6 +1,14 @@
 import { notifySubscribers } from '@deepseek-ai/dsh-client-store'
 
 /**
+ * Consecutive microtask publications allowed before the next one yields to a macrotask. Every publication forces
+ * synchronous React re-renders (uSES), and a render whose effects mark the store dirty again chains the next
+ * publication in the same task; React aborts such a chain at 50 nested updates (error #185) and the browser never
+ * gets to paint or handle input in between.
+ */
+const MAX_MICROTASK_CHAIN = 20
+
+/**
  * Batches structural updates in microtasks and stream updates by animation
  * frame. Reads may rebuild a dirty snapshot without consuming the pending
  * subscriber notification.
@@ -9,8 +17,10 @@ export class Notifier {
   private listeners = new Set<() => void>()
   private dirty = false
   private notifyPending = false
-  private scheduled: 'none' | 'microtask' | 'frame' = 'none'
+  private scheduled: 'none' | 'microtask' | 'macrotask' | 'frame' = 'none'
   private scheduleGeneration = 0
+  private microtaskChain = 0
+  private chainResetPending = false
 
   /** @param rebuild - snapshot rebuild function injected by the owner (writes the owner's snapshotCache). */
   constructor(private readonly rebuild: () => void) {}
@@ -31,8 +41,8 @@ export class Notifier {
   markDirty(): void {
     this.dirty = true
     this.notifyPending = true
-    if (this.scheduled === 'microtask') return
-    this.schedule('microtask')
+    if (this.scheduled === 'microtask' || this.scheduled === 'macrotask') return
+    this.schedule(this.nextStructuralKind())
   }
 
   /** Mark the snapshot dirty and publish cumulative state at most once per frame. */
@@ -40,7 +50,7 @@ export class Notifier {
     this.dirty = true
     this.notifyPending = true
     if (this.scheduled !== 'none') return
-    this.schedule(typeof globalThis.requestAnimationFrame === 'function' ? 'frame' : 'microtask')
+    this.schedule(typeof globalThis.requestAnimationFrame === 'function' ? 'frame' : this.nextStructuralKind())
   }
 
   /**
@@ -64,7 +74,25 @@ export class Notifier {
     this.rebuild()
   }
 
-  private schedule(kind: 'microtask' | 'frame'): void {
+  /**
+   * Pick the structural publication slot: a microtask, unless a chain of them has already run in this task.
+   * @returns the scheduling kind for the next publication.
+   */
+  private nextStructuralKind(): 'microtask' | 'macrotask' {
+    if (this.microtaskChain >= MAX_MICROTASK_CHAIN) return 'macrotask'
+    this.microtaskChain++
+    if (!this.chainResetPending) {
+      this.chainResetPending = true
+      // The first macrotask after the chain started ends the task, so the browser has had its turn.
+      globalThis.setTimeout(() => {
+        this.chainResetPending = false
+        this.microtaskChain = 0
+      }, 0)
+    }
+    return 'microtask'
+  }
+
+  private schedule(kind: 'microtask' | 'macrotask' | 'frame'): void {
     const generation = ++this.scheduleGeneration
     this.scheduled = kind
     const publish = () => {
@@ -74,6 +102,8 @@ export class Notifier {
     }
     if (kind === 'frame') {
       globalThis.requestAnimationFrame(publish)
+    } else if (kind === 'macrotask') {
+      globalThis.setTimeout(publish, 0)
     } else {
       queueMicrotask(publish)
     }
